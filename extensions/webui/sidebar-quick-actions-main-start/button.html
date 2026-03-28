@@ -1,0 +1,14 @@
+<span x-data>
+  <script type="module">
+    import { store } from "/plugins/beta_testing_hub/webui/beta-hub-store.js";
+  </script>
+  <button
+    type="button"
+    class="config-button"
+    x-move-after=".config-button#dashboard"
+    title="Beta Testing Hub"
+    @click="openModal('/plugins/beta_testing_hub/webui/beta-hub.html')">
+    <span class="icon material-symbols-outlined">science</span>
+    Beta Hub
+  </button>
+</span>

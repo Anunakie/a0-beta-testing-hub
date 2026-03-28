@@ -1,0 +1,19 @@
+[
+  {
+    "id": "synchrosoul-001",
+    "name": "SynchroSoul",
+    "tagline": "Angel Number Sync — Find your Soul Twin through cosmic synchronicity",
+    "description": "A spiritual wellness PWA that lets you log angel numbers, track synchronicities, and find people who are seeing the same numbers at the same time. Features AI Oracle readings, numerology blueprints, dream journal with night mode, sleep sounds, healer directory, and live Soul Twin matching. Premium tiers: Mystic & Twin Flame.",
+    "category": "Spiritual / Wellness",
+    "platform": ["Web PWA", "Android"],
+    "beta_url": "https://synchrosoul.app/beta",
+    "app_url": "https://synchrosoul.app",
+    "developer": "Anunakie",
+    "testers_needed": 12,
+    "testers_signed": 0,
+    "status": "active",
+    "tags": ["spiritual", "angel numbers", "numerology", "wellness", "matching"],
+    "icon": "✨",
+    "created_at": "2026-03-27T00:00:00Z"
+  }
+]

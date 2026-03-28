@@ -1,0 +1,7 @@
+name: beta_testing_hub
+title: Beta Testing Hub
+description: A community board where developers can list their apps for beta testing and Agent Zero users can discover and sign up to test new projects.
+version: 1.0.0
+settings_sections: []
+per_project_config: false
+per_agent_config: false

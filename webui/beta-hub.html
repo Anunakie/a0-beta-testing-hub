@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Beta Testing Hub</title>
+  <script type="module" src="/plugins/beta_testing_hub/webui/beta-hub-store.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans, 'Inter', sans-serif);
+      background: transparent;
+      color: var(--color-text, #e2e8f0);
+    }
+
+    .hub-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 0.25rem 0.25rem 1rem;
+      min-height: 400px;
+    }
+
+    /* Header */
+    .hub-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .hub-header-icon { font-size: 1.75rem; }
+    .hub-header h1 { font-size: 1.2rem; font-weight: 700; }
+    .hub-header p { font-size: 0.8rem; opacity: 0.5; margin-top: 0.1rem; }
+    .hub-badge {
+      margin-left: auto;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.4);
+      color: #a5b4fc;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .hub-tabs {
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 0.6rem;
+      padding: 0.25rem;
+    }
+    .hub-tab {
+      flex: 1;
+      padding: 0.5rem;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      border-radius: 0.45rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .hub-tab.active {
+      background: rgba(99,102,241,0.25);
+      color: #c7d2fe;
+      font-weight: 700;
+    }
+    .hub-tab:hover:not(.active) { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+
+    /* Filters */
+    .hub-filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .hub-filter-select {
+      flex: 1;
+      min-width: 130px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: inherit;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .hub-filter-btn {
+      padding: 0.45rem 0.9rem;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #a5b4fc;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hub-filter-btn:hover { background: rgba(99,102,241,0.35); }
+
+    /* Loading */
+    .hub-loading {
+      text-align: center;
+      padding: 3rem;
+      opacity: 0.4;
+      font-size: 0.9rem;
+    }
+    .hub-empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      opacity: 0.4;
+    }
+    .hub-empty .hub-empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .hub-empty p { font-size: 0.9rem; }
+
+    /* Cards grid */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    /* App Card */
+    .app-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .app-card:hover { border-color: rgba(99,102,241,0.35); background: rgba(99,102,241,0.04); }
+
+    .app-card-top { display: flex; gap: 0.75rem; align-items: flex-start; }
+    .app-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+    .app-info { flex: 1; min-width: 0; }
+    .app-name { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-tagline { font-size: 0.75rem; opacity: 0.5; margin-top: 0.1rem; line-height: 1.4; }
+    .app-category {
+      font-size: 0.68rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.25);
+      color: #a5b4fc;
+      white-space: nowrap;
+      margin-top: 0.3rem;
+      display: inline-block;
+    }
+
+    .app-description {
+      font-size: 0.78rem;
+      opacity: 0.65;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .app-platforms { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .platform-badge {
+      font-size: 0.67rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.3rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.6);
+    }
+
+    .app-progress { }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      opacity: 0.5;
+      margin-bottom: 0.3rem;
+    }
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 9999px;
+      transition: width 0.3s;
+    }
+    .progress-fill.full { background: linear-gradient(90deg, #10b981, #34d399); }
+
+    .app-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+    .btn-primary {
+      flex: 1;
+      padding: 0.55rem;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 0.5rem;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:disabled {
+      background: rgba(99,102,241,0.2);
+      color: rgba(255,255,255,0.4);
+      cursor: default;
+    }
+    .btn-secondary {
+      padding: 0.55rem 0.75rem;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 0.5rem;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.06); }
+
+    .btn-signed-up {
+      flex: 1;
+      padding: 0.55rem;
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 0.5rem;
+      color: #34d399;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: default;
+    }
+
+    .app-developer {
+      font-size: 0.7rem;
+      opacity: 0.35;
+    }
+
+    /* Submit form */
+    .hub-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .form-row { display: flex; gap: 0.65rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .form-label { font-size: 0.78rem; font-weight: 600; opacity: 0.7; }
+    .form-label .required { color: #f87171; margin-left: 2px; }
+    .form-input, .form-select, .form-textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: inherit;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: rgba(99,102,241,0.5);
+    }
+    .form-textarea { resize: vertical; min-height: 80px; }
+
+    .platform-toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .platform-toggle {
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .platform-toggle.selected {
+      background: rgba(99,102,241,0.25);
+      border-color: rgba(99,102,241,0.5);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .icon-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .icon-option {
+      width: 2.2rem;
+      height: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .icon-option.selected {
+      background: rgba(99,102,241,0.3);
+      border-color: rgba(99,102,241,0.6);
+    }
+    .icon-option:hover { background: rgba(255,255,255,0.08); }
+
+    .form-hint { font-size: 0.72rem; opacity: 0.4; }
+
+    .btn-submit {
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 0.6rem;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-submit:hover:not(:disabled) { opacity: 0.85; }
+    .btn-submit:disabled { opacity: 0.4; cursor: default; }
+  </style>
+</head>
+<body>
+
+<div x-data>
+  <template x-if="$store.betaHubStore">
+    <div x-init="$store.betaHubStore.onOpen()" x-destroy="$store.betaHubStore.cleanup()">
+
+      <div class="hub-wrap">
+
+        <!-- Header -->
+        <div class="hub-header">
+          <div class="hub-header-icon">🧪</div>
+          <div>
+            <h1>Beta Testing Hub</h1>
+            <p>Discover apps seeking testers &amp; list your own project</p>
+          </div>
+          <div class="hub-badge" x-text="$store.betaHubStore.listings.length + ' apps'"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="hub-tabs">
+          <button class="hub-tab" :class="{active: $store.betaHubStore.tab === 'browse'}" @click="$store.betaHubStore.tab = 'browse'">🔍 Browse Apps</button>
+          <button class="hub-tab" :class="{active: $store.betaHubStore.tab === 'submit'}" @click="$store.betaHubStore.tab = 'submit'">➕ List Your App</button>
+        </div>
+
+        <!-- BROWSE TAB -->
+        <template x-if="$store.betaHubStore.tab === 'browse'">
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+
+            <!-- Filters -->
+            <div class="hub-filters">
+              <select class="hub-filter-select" x-model="$store.betaHubStore.filterCategory">
+                <option value="">All Categories</option>
+                <template x-for="cat in $store.betaHubStore.categories.slice(1)" :key="cat">
+                  <option :value="cat" x-text="cat"></option>
+                </template>
+              </select>
+              <select class="hub-filter-select" x-model="$store.betaHubStore.filterPlatform">
+                <option value="">All Platforms</option>
+                <template x-for="pl in $store.betaHubStore.platforms" :key="pl">
+                  <option :value="pl" x-text="pl"></option>
+                </template>
+              </select>
+              <button class="hub-filter-btn" @click="$store.betaHubStore.applyFilters()">Filter</button>
+            </div>
+
+            <!-- Loading -->
+            <div class="hub-loading" x-show="$store.betaHubStore.loading">Loading listings...</div>
+
+            <!-- Empty -->
+            <div class="hub-empty" x-show="!$store.betaHubStore.loading && $store.betaHubStore.listings.length === 0">
+              <div class="hub-empty-icon">🔭</div>
+              <p>No apps found.<br>Be the first to list yours!</p>
+            </div>
+
+            <!-- Grid -->
+            <div class="hub-grid" x-show="!$store.betaHubStore.loading && $store.betaHubStore.listings.length > 0">
+              <template x-for="listing in $store.betaHubStore.listings" :key="listing.id">
+                <div class="app-card">
+
+                  <div class="app-card-top">
+                    <div class="app-icon" x-text="listing.icon || '🚀'"></div>
+                    <div class="app-info">
+                      <div class="app-name" x-text="listing.name"></div>
+                      <div class="app-tagline" x-text="listing.tagline"></div>
+                      <span class="app-category" x-text="listing.category"></span>
+                    </div>
+                  </div>
+
+                  <p class="app-description" x-text="listing.description"></p>
+
+                  <div class="app-platforms">
+                    <template x-for="pl in (listing.platform || [])" :key="pl">
+                      <span class="platform-badge" x-text="pl"></span>
+                    </template>
+                  </div>
+
+                  <div class="app-progress">
+                    <div class="progress-label">
+                      <span>Testers signed up</span>
+                      <span x-text="(listing.testers_signed || 0) + ' / ' + (listing.testers_needed || 10)"></span>
+                    </div>
+                    <div class="progress-bar">
+                      <div class="progress-fill"
+                        :class="{full: $store.betaHubStore.progressPercent(listing) >= 100}"
+                        :style="'width:' + $store.betaHubStore.progressPercent(listing) + '%'"></div>
+                    </div>
+                  </div>
+
+                  <div class="app-developer" x-text="'by ' + (listing.developer || 'Anonymous')"></div>
+
+                  <div class="app-actions">
+                    <template x-if="$store.betaHubStore.signedUp[listing.id]">
+                      <div class="btn-signed-up">✓ Signed Up!</div>
+                    </template>
+                    <template x-if="!$store.betaHubStore.signedUp[listing.id]">
+                      <button class="btn-primary" @click="$store.betaHubStore.signUp(listing)">
+                        🧪 Sign Up to Test
+                      </button>
+                    </template>
+                    <template x-if="listing.app_url">
+                      <button class="btn-secondary" @click="window.open(listing.app_url, '_blank')">🔗</button>
+                    </template>
+                  </div>
+
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- SUBMIT TAB -->
+        <template x-if="$store.betaHubStore.tab === 'submit'">
+          <div class="hub-form">
+
+            <div class="form-row">
+              <div class="form-group" style="flex:0 0 auto;">
+                <label class="form-label">Icon</label>
+                <div class="icon-picker">
+                  <template x-for="ico in ['🚀','✨','🌟','🧪','🎮','💡','🌈','🔮','🎵','🌙','🏥','📱','🤖','🌿','💜','🔥','🎯','🌊','⚡','🦋']" :key="ico">
+                    <div class="icon-option" :class="{selected: $store.betaHubStore.form.icon === ico}" @click="$store.betaHubStore.form.icon = ico" x-text="ico"></div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">App Name <span class="required">*</span></label>
+                <input class="form-input" type="text" placeholder="My Awesome App" x-model="$store.betaHubStore.form.name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Developer / Team Name</label>
+                <input class="form-input" type="text" placeholder="Your name or handle" x-model="$store.betaHubStore.form.developer" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tagline</label>
+              <input class="form-input" type="text" placeholder="One sentence that captures your app" x-model="$store.betaHubStore.form.tagline" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" placeholder="What does your app do? What features does it have? What kind of feedback are you looking for?" x-model="$store.betaHubStore.form.description"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" x-model="$store.betaHubStore.form.category">
+                  <template x-for="cat in $store.betaHubStore.categories.slice(1)" :key="cat">
+                    <option :value="cat" x-text="cat"></option>
+                  </template>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Testers Needed</label>
+                <input class="form-input" type="number" min="1" max="1000" x-model.number="$store.betaHubStore.form.testers_needed" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Platforms</label>
+              <div class="platform-toggles">
+                <template x-for="pl in $store.betaHubStore.platforms" :key="pl">
+                  <button class="platform-toggle" :class="{selected: $store.betaHubStore.hasPlatform(pl)}" @click="$store.betaHubStore.togglePlatform(pl)" x-text="pl"></button>
+                </template>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Beta Signup URL <span class="required">*</span></label>
+              <input class="form-input" type="url" placeholder="https://myapp.com/beta" x-model="$store.betaHubStore.form.beta_url" />
+              <span class="form-hint">Where testers click to sign up — this opens automatically after they sign up here</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">App URL (optional)</label>
+              <input class="form-input" type="url" placeholder="https://myapp.com" x-model="$store.betaHubStore.form.app_url" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tags (comma separated)</label>
+              <input class="form-input" type="text" placeholder="productivity, ai, mobile" x-model="$store.betaHubStore.form.tags" />
+            </div>
+
+            <button class="btn-submit" @click="$store.betaHubStore.submitListing()" :disabled="$store.betaHubStore.submitting">
+              <span x-text="$store.betaHubStore.submitting ? 'Listing...' : '🚀 List My App'"></span>
+            </button>
+
+          </div>
+        </template>
+
+      </div>
+
+    </div>
+  </template>
+</div>
+
+</body>
+</html>
